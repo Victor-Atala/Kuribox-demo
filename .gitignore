@@ -1,0 +1,15 @@
+# Local state & logs
+config.json
+*.log
+logs/
+Backups/
+*.tmp
+
+# Never commit admin tools or game files
+*Admin*.exe
+*.iso
+*.xex
+*.xxx
+*.zip
+*.rar
+*.7z
