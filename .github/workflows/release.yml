@@ -1,0 +1,85 @@
+name: Build and Release Kuribox
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run unit tests
+        run: go test ./...
+
+      - name: Build Kuribox.exe (no UPX, symbols intact, VERSIONINFO + manifest embedded)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          go build -ldflags "-H=windowsgui -X main.appMode=user" -o dist/Kuribox.exe ./cmd/gamehub
+          Copy-Item hub_server.json dist/hub_server.json -Force
+
+      - name: Verify PE metadata and generate SHA-256 checksums
+        id: hash
+        shell: pwsh
+        run: |
+          $exe = Get-Item dist/Kuribox.exe
+          $vi = $exe.VersionInfo
+          Write-Host "File: $($exe.Name) ($($exe.Length) bytes)"
+          Write-Host "ProductName: $($vi.ProductName)"
+          Write-Host "CompanyName: $($vi.CompanyName)"
+          Write-Host "FileDescription: $($vi.FileDescription)"
+          Write-Host "FileVersion: $($vi.FileVersion)"
+          if (-not $vi.ProductName -or -not $vi.FileVersion) {
+            throw "VERSIONINFO metadata missing from Kuribox.exe"
+          }
+          $shaExe = (Get-FileHash dist/Kuribox.exe -Algorithm SHA256).Hash
+          $shaCfg = (Get-FileHash dist/hub_server.json -Algorithm SHA256).Hash
+          @(
+            "$shaExe  Kuribox.exe"
+            "$shaCfg  hub_server.json"
+          ) | Set-Content -Path dist/SHA256SUMS.txt -Encoding ASCII
+          Write-Host "SHA256(Kuribox.exe)=$shaExe"
+          "sha256=$shaExe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kuribox-windows-amd64
+          path: |
+            dist/Kuribox.exe
+            dist/hub_server.json
+            dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ contains(github.ref_name, 'beta') || contains(github.ref_name, 'alpha') || contains(github.ref_name, 'rc') }}
+          body: |
+            Compilado automáticamente desde código fuente con **GitHub Actions** (sin UPX, con símbolos Go intactos, icono, `VERSIONINFO` y manifiesto `asInvoker`).
+
+            ### Cómo usarla
+            1. Descarga **`Kuribox.exe`** y **`hub_server.json`** y colócalos en la misma carpeta.
+            2. Ejecuta **`Kuribox.exe`** (Windows 10/11 x64).
+
+            ### Verificación SHA-256
+            - **`Kuribox.exe`**: `${{ steps.hash.outputs.sha256 }}`
+            - Archivo completo de sumas: `SHA256SUMS.txt`
+          files: |
+            dist/Kuribox.exe
+            dist/hub_server.json
+            dist/SHA256SUMS.txt

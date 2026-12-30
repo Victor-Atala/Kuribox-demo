@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuribox — Xbox Dashboard</title>
+  <link rel="icon" href="assets/hub.ico">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="social.css">
+</head>
+<body data-mode="user">
+  <!-- Classic Original Xbox Boot Intro -->
+  <div id="xboxBootOverlay" class="xbox-boot-overlay" role="dialog" aria-label="Inicio Xbox">
+    <video id="xboxIntroVideo" class="xbox-intro-video" src="assets/xbox_intro.mp4" playsinline preload="auto"></video>
+    <div class="boot-overlay-controls">
+      <button id="btnBootUnmute" class="boot-pill hidden" type="button">🔊 Activar sonido</button>
+      <button id="btnBootSkip" class="boot-pill" type="button">Saltar intro [Espacio]</button>
+    </div>
+  </div>
+
+  <!-- Original Xbox Wireframe Mesh & Nucleus Glow Backdrop -->
+  <div class="xbox-backdrop" aria-hidden="true">
+    <svg class="xbox-wireframe" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="meshFade" cx="28%" cy="46%" r="72%">
+          <stop offset="0%" stop-color="#8FCB42" stop-opacity="0.34"/>
+          <stop offset="45%" stop-color="#4F8A24" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#071306" stop-opacity="0.03"/>
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="url(#meshFade)" stroke-width="1.2">
+        <path d="M-40,120 Q300,30 620,140 T1240,90"/>
+        <path d="M-40,260 Q280,170 610,290 T1240,250"/>
+        <path d="M-40,410 Q320,330 640,450 T1240,420"/>
+        <path d="M-40,570 Q300,490 650,620 T1240,590"/>
+        <path d="M-40,730 Q350,660 680,760 T1240,730"/>
+        <path d="M90,-20 Q160,360 120,820"/>
+        <path d="M260,-20 Q320,380 280,820"/>
+        <path d="M440,-20 Q490,390 450,820"/>
+        <path d="M640,-20 Q690,410 660,820"/>
+        <path d="M840,-20 Q890,400 860,820"/>
+        <path d="M1040,-20 Q1080,410 1050,820"/>
+        <path d="M-40,680 L420,-20 M160,820 L740,-20 M420,820 L1060,-20 M700,820 L1240,120"/>
+        <path d="M-40,80 L520,820 M240,-20 L860,820 M560,-20 L1220,820"/>
+      </g>
+    </svg>
+    <div class="xbox-orb-aura"></div>
+  </div>
+
+  <div class="steam-shell xbox-shell">
+    <!-- Top Xbox Console Header -->
+    <header class="steam-topbar xbox-topbar">
+      <div class="brand">
+        <div class="jewel-emblem">
+          <img class="brand-logo" src="assets/hub.png" alt="Kuribox">
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>KURIBOX</h1>
+            <span id="modeBadge" class="ver-chip">XBOX DASHBOARD</span>
+            <span id="serverStatusBadge" class="conn-pill conn-checking">Conectando...</span>
+          </div>
+          <p id="brandSubtitle" class="muted-small">Consola Xbox Classic • Actualizaciones automáticas</p>
+        </div>
+      </div>
+
+      <nav class="tabs steam-nav xbox-nav" aria-label="Navegación principal">
+        <button class="tab active" data-tab="library" type="button">JUEGOS</button>
+        <button class="tab" data-tab="plates" type="button">PLACAS PGR2</button>
+        <button class="tab" data-tab="online" type="button">XBOX LINK</button>
+        <button id="tabCreatorBtn" class="tab admin-only hidden" data-tab="creator" type="button">SERVIDOR</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="btnTopbarFriends" class="btn btn-secondary btn-sm" type="button" title="Abrir lista de amigos e invitaciones (Shift+Tab)">Amigos<span id="friendsBadge" class="friends-badge hidden">0</span></button>
+        <button id="btnTopbarProfile" class="profile-pill" type="button" title="Perfil en la nube y partidas guardadas">
+          <span id="topbarProfileAvatar" class="avatar-circle">GH</span>
+          <span id="topbarProfileDot" class="status-dot"></span>
+          <span id="topbarProfileName">Perfil</span>
+        </button>
+        <button id="btnOpenUpdatesFloat" class="btn btn-updates-pill btn-sm hidden" type="button" title="Ver ventana de actualizaciones disponibles">🔔 Novedades (<span id="updatesPillCount">0</span>)</button>
+        <button id="btnOpenWelcomeFloat" class="btn btn-ghost btn-sm" type="button" title="Ver saludo de Kuriboh y notas del parche">📋 Notas</button>
+        <button id="btnUserCheckUpdates" class="btn btn-secondary btn-sm" type="button" title="Buscar actualizaciones en línea">↻ Actualizar catálogo</button>
+        <button id="btnToggleSound" class="btn btn-ghost btn-sm" type="button" title="Sonidos de interfaz Xbox">🔊 SFX</button>
+        <button id="btnReplayIntro" class="btn btn-ghost btn-sm" type="button" title="Repetir animación de inicio Xbox">▶ Intro</button>
+        <button id="btnToggleServerBar" class="btn btn-ghost btn-sm admin-only hidden" type="button" title="Configurar servidor de parches">Servidor</button>
+        <button id="btnQuit" class="btn btn-ghost btn-sm" type="button">Salir</button>
+      </div>
+    </header>
+
+    <!-- Admin-only server bar -->
+    <div id="oracleDrawer" class="oracle-drawer admin-only hidden">
+      <span class="drawer-label">SERVIDOR PARCHES</span>
+      <input id="serverUrlInput" class="input mono" type="text" placeholder="https://tu-servidor.fly.dev o http://ip:8080">
+      <button id="btnSaveServer" class="btn btn-secondary btn-sm" type="button">Guardar</button>
+      <button id="btnRefreshCatalog" class="btn btn-primary btn-sm" type="button">Conectar</button>
+    </div>
+
+    <div id="fileProtoAlert" class="banner banner-danger hidden">
+      <span>Ejecuta <strong>Kuribox.exe</strong> (o <strong>Game Hub.exe</strong>) en lugar de abrir este archivo HTML directo.</span>
+    </div>
+
+    <div id="vcAlert" class="banner banner-warn hidden">
+      <div>
+        <strong>Falta Visual C++ 2015–2022 Redistributable (x64) en esta PC</strong>
+        <p class="muted-small">Necesario para abrir Hulk: Ultimate Destruction. Descárgalo e instálalo antes de jugar.</p>
+      </div>
+      <button id="btnVCRedist" class="btn btn-secondary" type="button">Descargar VC++ x64</button>
+    </div>
+
+    <main class="steam-workspace">
+      <!-- TAB 1: XBOX DASHBOARD LIBRARY -->
+      <section id="tab-library" class="tab-panel xbox-dashboard-layout">
+        <!-- Left Nucleus Column: Compact Search + Glowing Game Orb Pedestal + Details -->
+        <aside class="xbox-pedestal-col">
+          <div class="pedestal-header">
+            <span class="sidebar-label">DISCO DURO XBOX</span>
+            <span id="libraryCountBadge" class="count-pill">0/4</span>
+          </div>
+
+          <div class="sidebar-search-wrap">
+            <span class="search-glyph" aria-hidden="true">⌕</span>
+            <input id="gameFilterInput" class="input sidebar-search" type="search" placeholder="Buscar juego...">
+          </div>
+
+          <div class="xbox-orb-stage xb-frame">
+            <div class="orb-ring-outer" aria-hidden="true"></div>
+            <div class="orb-ring-inner" aria-hidden="true"></div>
+            <img id="heroIcon" class="hero-icon-orb" src="assets/pgr2.ico" alt="">
+          </div>
+
+          <div class="xbox-info-card xb-frame">
+            <div class="info-top-row">
+              <div id="heroEyebrow" class="eyebrow">XBOX CLASSIC • CONDUCCIÓN</div>
+              <span id="heroLaunchState" class="badge badge-ok">Listo</span>
+            </div>
+            <h2 id="heroTitle">Project Gotham Racing 2</h2>
+            <p id="heroSubtitle" class="hero-subtitle"></p>
+            <div id="heroBadges" class="hero-badges"></div>
+            <div id="heroRemoteNote" class="update-callout hidden"></div>
+          </div>
+        </aside>
+
+        <!-- Right Blade Selector Column: Chamfered Menu Stack + Command Dock -->
+        <div class="xbox-blades-col">
+          <div class="blades-stage-head">
+            <span class="sidebar-label">SELECCIONAR TÍTULO</span>
+            <span class="muted-small">Haz clic en un bloque o usa ↑ ↓ y Enter</span>
+          </div>
+
+          <div id="steamSidebarList" class="xbox-blade-stack" role="listbox" aria-label="Lista de juegos"></div>
+
+          <!-- Command Dock -->
+          <section id="steamHero" class="xbox-command-dock xb-frame">
+            <div class="hero-action-bar">
+              <div class="hero-primary-actions">
+                <button id="heroBtnPlay" class="btn btn-play-hero" type="button">
+                  <span class="xb-btn-dot xb-a">A</span>
+                  <span id="heroBtnPlayLabel">JUGAR PROJECT GOTHAM RACING 2</span>
+                </button>
+                <button id="heroBtnInstallPrimary" class="btn btn-play-hero hidden" type="button">
+                  <span class="xb-btn-dot xb-a">A</span>
+                  <span id="heroBtnInstallLabel">INSTALAR DESDE SERVIDOR</span>
+                </button>
+                <button id="heroBtnLocateExisting" class="btn btn-secondary hidden" type="button">📁 Ya tengo el juego (Buscar carpeta)</button>
+                <button id="heroBtnUpdate" class="btn btn-update-hero hidden" type="button">
+                  <span class="xb-btn-dot xb-x">X</span>
+                  <span id="heroBtnUpdateLabel">ACTUALIZAR</span>
+                </button>
+              </div>
+              <div class="hero-secondary-actions">
+                <button id="heroBtnOpenDir" class="btn btn-ghost" type="button">Abrir carpeta</button>
+                <button id="heroBtnToggleOptions" class="btn btn-secondary" type="button">⚙ Carpeta / Opciones</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Drawer (clean in User Mode, full power-user tools in Admin Mode) -->
+            <div id="heroOptionsDrawer" class="hero-options hidden">
+              <div id="heroDuplicateWarn" class="meta-box warn-box hidden"></div>
+              <div id="heroRemoteInfo" class="meta-box mono muted-small admin-only hidden">
+                Servidor: conecta arriba para revisar versiones y parches.
+              </div>
+              <div class="field-group">
+                <label for="heroGamesRootInput">Carpeta común de descargas en la nube</label>
+                <div class="input-row">
+                  <input id="heroGamesRootInput" class="input mono" type="text" readonly placeholder="Se elige una sola vez al descargar tu primer juego">
+                  <button id="heroBtnBrowseGamesRoot" class="btn btn-secondary" type="button">Cambiar...</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="heroDirInput">Carpeta de instalación del juego</label>
+                <div class="input-row">
+                  <input id="heroDirInput" class="input mono" type="text">
+                  <button id="heroBtnBrowseDir" class="btn btn-secondary" type="button">Cambiar carpeta...</button>
+                </div>
+              </div>
+              <div id="heroGraphicsGroup" class="field-group hidden">
+                <label for="heroGraphicsSelect">Gráficos y límite de FPS (Kuribox)</label>
+                <div class="input-row">
+                  <select id="heroGraphicsSelect" class="input" style="flex:1">
+                    <option value="auto">Automático (detectar GPU)</option>
+                    <option value="lite">Lite — Fluido (720p)</option>
+                    <option value="balanced">Balanceado — Medio (720p)</option>
+                    <option value="ultra">Ultra — Alto (1440p)</option>
+                  </select>
+                  <select id="heroFpsSelect" class="input hidden" style="width:170px" aria-label="Límite de FPS">
+                    <option value="0">FPS: Automático</option>
+                    <option value="30">FPS: 30</option>
+                    <option value="60">FPS: 60</option>
+                    <option value="120">FPS: 120</option>
+                  </select>
+                  <button id="heroBtnSaveGraphics" class="btn btn-secondary btn-sm" type="button">Guardar</button>
+                </div>
+                <span id="heroGraphicsGpuInfo" class="muted-small mono"></span>
+              </div>
+              <div class="field-group">
+                <label>Respaldo automático de partidas (fuera de temporales)</label>
+                <div class="input-row">
+                  <span id="heroBackupInfo" class="meta-box muted-small" style="flex:1">Sin respaldo guardado aún</span>
+                  <button id="heroBtnBackupNow" class="btn btn-secondary btn-sm" type="button">Respaldar</button>
+                  <button id="heroBtnRestoreBackup" class="btn btn-secondary btn-sm" type="button">Restaurar</button>
+                </div>
+              </div>
+              <div class="field-group admin-only hidden">
+                <label for="heroDriveUrlInput">Instalar directo desde Google Drive o URL de .zip</label>
+                <div class="input-row">
+                  <input id="heroDriveUrlInput" class="input mono" type="text" placeholder="https://drive.usercontent.google.com/download?id=...">
+                  <button id="heroBtnInstallUrl" class="btn btn-secondary" type="button">Bajar de Drive / URL</button>
+                </div>
+              </div>
+              <div id="heroOracleActions" class="card-actions admin-only hidden">
+                <button id="heroBtnInstallRemote" class="btn btn-primary" type="button">Reinstalar desde servidor</button>
+                <button id="heroBtnInstallLocal" class="btn btn-secondary" type="button">Instalar desde ZIP local...</button>
+                <button id="heroBtnUpdateLocal" class="btn btn-secondary" type="button">Aplicar parche .zip...</button>
+              </div>
+            </div>
+
+            <div class="xbox-controller-hints">
+              <span><i class="xb-btn-dot xb-a">A</i> Jugar / Instalar</span>
+              <span><i class="xb-btn-dot xb-x">X</i> Actualizar</span>
+              <span><i class="xb-btn-dot xb-y">Y</i> Opciones</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 2: PLACAS PGR2 -->
+      <section id="tab-plates" class="tab-panel hidden">
+        <div class="plates-layout">
+          <article class="game-card xb-frame">
+            <div class="card-top">
+              <div>
+                <div id="plateHeaderTag" class="card-tag">Personalizador de Matrículas</div>
+                <h3>Placas de PGR2</h3>
+              </div>
+              <button id="btnRestoreAllPlates" class="btn btn-danger-outline" type="button">Restaurar todas</button>
+            </div>
+            <p id="platesMissingNote" class="muted-small hidden">Instala o ubica primero Project Gotham Racing 2 en la pestaña Juegos.</p>
+            <div id="plateList" class="plate-list">Cargando placas...</div>
+          </article>
+
+          <article class="game-card xb-frame">
+            <div class="card-top">
+              <div>
+                <div id="plateSelectedMeta" class="card-tag">Selecciona una ciudad</div>
+                <h3 id="plateSelectedTitle">Hong Kong</h3>
+              </div>
+              <span id="plateSelectedStatus" class="badge badge-neutral">—</span>
+            </div>
+
+            <div class="plate-compare">
+              <div class="plate-preview-box">
+                <span class="muted-small">Original de Xbox</span>
+                <img id="plateImgOriginal" class="plate-thumb" alt="Original">
+              </div>
+              <div class="plate-preview-box">
+                <span class="muted-small">Instalada ahora</span>
+                <img id="plateImgCurrent" class="plate-thumb" alt="Actual">
+              </div>
+            </div>
+
+            <div id="plateStyleCallout" class="update-callout hidden">
+              <span id="plateStyleCalloutText"></span>
+              <button id="btnUsePlateStyle" class="btn btn-secondary btn-sm" type="button">Usar esta placa en mi perfil</button>
+            </div>
+
+            <div class="plate-preview-box">
+              <div class="preview-head">
+                <span class="muted-small">Número de matrícula en tu perfil (máx. 9 caracteres)</span>
+                <span id="plateProfileStatus" class="badge badge-neutral">—</span>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="plateProfileSelect">Perfil de PGR2</label>
+                  <select id="plateProfileSelect" class="input"></select>
+                </div>
+                <div class="field-group">
+                  <label for="plateSampleText">Texto / número de placa</label>
+                  <div class="input-row">
+                    <input id="plateSampleText" class="input mono" type="text" value="PGR 2" maxlength="9" placeholder="Ej. ATALA 01">
+                    <button id="btnSavePlateText" class="btn btn-primary" type="button">Guardar número</button>
+                  </div>
+                </div>
+              </div>
+              <p id="plateProfileNote" class="muted-small">Cierra PGR2 antes de cambiar el número de matrícula.</p>
+            </div>
+
+            <div class="plate-preview-box">
+              <div class="preview-head">
+                <span class="muted-small">Vista previa nueva (con tu texto de matrícula)</span>
+                <span id="plateCanvasSize" class="mono muted-small">128×64</span>
+              </div>
+              <div id="plateDropZone" class="plate-drop-zone">
+                <canvas id="plateCanvasPreview" width="384" height="192"></canvas>
+                <div id="plateDropHint" class="muted-small">Elige o arrastra aquí una imagen (.png, .jpg, .webp)</div>
+              </div>
+            </div>
+
+            <input id="plateFileInput" type="file" accept="image/*" class="hidden">
+
+            <div class="field-group">
+              <label for="plateFitMode">Ajuste de imagen</label>
+              <select id="plateFitMode" class="input">
+                <option value="cover">Rellenar centrado (sin deformar)</option>
+                <option value="contain">Encajar completa con fondo</option>
+                <option value="stretch">Estirar a toda la placa</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label id="plateTextColorLabel" for="plateTextColor">Color del texto en la placa</label>
+                <div class="color-row">
+                  <input id="plateTextColor" class="color-input" type="color" value="#000000">
+                  <input id="plateTextHex" class="input mono" type="text" value="#000000" maxlength="7">
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="plateBgColor">Color de fondo (si usas “Encajar”)</label>
+                <div class="color-row">
+                  <input id="plateBgColor" class="color-input" type="color" value="#101712">
+                  <input id="plateBgHex" class="input mono" type="text" value="#101712" maxlength="7">
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button id="btnPickPlateImg" class="btn btn-secondary" type="button">Elegir imagen...</button>
+              <button id="btnApplyPlate" class="btn btn-primary" type="button">Reemplazar placa</button>
+              <button id="btnRestoreOnePlate" class="btn btn-danger-outline" type="button">Restaurar original</button>
+              <button id="btnLaunchFromPlates" class="btn btn-play-sm hidden" type="button">▶ Jugar PGR2</button>
+            </div>
+            <p id="plateBackupNote" class="muted-small">Copia original protegida automáticamente. Cierra PGR2 antes de reemplazar.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: XBOX LINK / LIVE VISOR -->
+      <section id="tab-online" class="tab-panel hidden">
+        <div class="xb-live-header xb-frame">
+          <div class="xb-live-brand">
+            <span class="xb-live-dot"></span>
+            <div>
+              <div class="xb-live-wordmark">XBOX <span>LIVE</span> / SYSTEM LINK</div>
+              <p id="onlineIntroCopy" class="muted-small">Únete a una sala activa o anuncia la tuya para jugar cualquier título con Interconexión (PGR2, Gears of War 3).</p>
+            </div>
+          </div>
+          <div id="currentJoinBox" class="meta-box mono muted-small">Estado: Modo individual / Anfitrión</div>
+        </div>
+
+        <div class="games-grid">
+          <article class="game-card xb-frame xb-live-card">
+            <div class="card-tag">Salas Activas • System Link</div>
+            <h3>Partidas en línea disponibles</h3>
+            <p id="onlineJoinDesc" class="muted-small">Al unirte, el juego se configurará automáticamente con la IP de la sala y se abrirá directo.</p>
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label for="onlineFilterGame">Filtrar por juego</label>
+              <select id="onlineFilterGame" class="input">
+                <option value="all">Todos los juegos</option>
+                <option value="pgr2">Project Gotham Racing 2</option>
+                <option value="gears3">Gears of War 3</option>
+              </select>
+            </div>
+            <div id="onlineRoomsList" class="rooms-box">Pulsa “Actualizar salas” para ver partidas disponibles.</div>
+            <div class="input-row">
+              <button id="btnRefreshRooms" class="btn btn-secondary" type="button">Actualizar salas</button>
+              <button id="btnClearJoin" class="btn btn-danger-outline" type="button">Salir de sala fija</button>
+            </div>
+          </article>
+
+          <article class="game-card xb-frame xb-live-card">
+            <div class="card-tag">Anfitrión</div>
+            <h3>Crear / anunciar mi sala</h3>
+            <p class="muted-small">Crea la partida en <em>Interconexión</em> dentro del juego elegido y compártela aquí con tu IP de Tailscale, ZeroTier o Radmin VPN.</p>
+            <div id="ipHintsBox" class="meta-box mono muted-small">Detectando IPs de red...</div>
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label for="hostGameSelect">Juego</label>
+              <select id="hostGameSelect" class="input">
+                <option value="pgr2">Project Gotham Racing 2</option>
+                <option value="gears3">Gears of War 3</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="hostNameInput">Tu nombre</label>
+                <input id="hostNameInput" class="input" type="text" placeholder="Ej. AtaLa">
+              </div>
+              <div class="field-group">
+                <label for="hostIpInput">IP para conectarse</label>
+                <input id="hostIpInput" class="input mono" type="text" placeholder="Ej. 100.64.0.12">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label id="hostModeLabel" for="hostCityInput">Ciudad / modo</label>
+                <input id="hostCityInput" class="input" type="text" placeholder="Ej. París / Super Car o Horda / Duelo">
+              </div>
+              <div class="field-group">
+                <label for="hostPlayersInput">Jugadores</label>
+                <input id="hostPlayersInput" class="input" type="text" placeholder="Ej. 1/8">
+              </div>
+            </div>
+            <div class="input-row">
+              <button id="btnPublishRoom" class="btn btn-primary" type="button">Anunciar sala</button>
+              <button id="btnCloseRoom" class="btn btn-danger-outline hidden" type="button">Cerrar anuncio</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 4: SERVIDOR (SOLO ADMINISTRADOR) -->
+      <section id="tab-creator" class="tab-panel admin-only hidden">
+        <div class="games-grid">
+          <article class="game-card card-wide xb-frame">
+            <div class="card-tag">Creador • Publicar en Servidor</div>
+            <h3>Publicar juego base (Google Drive) o parche ligero</h3>
+            <p class="muted-small">
+              Para <strong>Base Completa</strong> puedes pegar un enlace público de <strong>Google Drive</strong> (sin subir GBs al servidor). Para <strong>Parches ligeros</strong> se sube automático el diferencial sin partidas.
+            </p>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="admGame">Juego</label>
+                <select id="admGame" class="input">
+                  <option value="pgr2">Project Gotham Racing 2</option>
+                  <option value="hulk">Hulk: Ultimate Destruction</option>
+                  <option value="skylanders">Skylanders: Giants</option>
+                  <option value="gears3">Gears of War 3</option>
+                  <option value="gamehub">Kuribox (Aplicación)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="admKind">Tipo de envío</label>
+                <select id="admKind" class="input">
+                  <option value="patch">Parche diferencial (ligero)</option>
+                  <option value="base">Paquete Base Completo (Drive o ZIP)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="admVersion">Versión</label>
+                <input id="admVersion" class="input mono" type="text" value="1.0.0" placeholder="ej. 1.0.0 o 1.1.0">
+              </div>
+              <div class="field-group">
+                <label for="admPass">Contraseña ADMIN_PASSWORD</label>
+                <input id="admPass" class="input" type="password" placeholder="Contraseña del servidor">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="admNotes">Notas</label>
+              <input id="admNotes" class="input" type="text" placeholder="Ej. Español + Placa + DLC / Base limpia Drive">
+            </div>
+
+            <div class="field-group">
+              <label for="admExternalUrl">Enlace externo de Google Drive / HTTPS (opcional — evita subir gigas al servidor)</label>
+              <input id="admExternalUrl" class="input mono" type="text" placeholder="https://drive.usercontent.google.com/download?id=...">
+            </div>
+
+            <div class="field-group">
+              <label for="admZipPath">O archivo .zip local (déjalo vacío para generar parche automático o usar el enlace arriba)</label>
+              <div class="input-row">
+                <input id="admZipPath" class="input mono" type="text" placeholder="Opcional: selecciona un archivo .zip">
+                <button id="btnAdmBrowseZip" class="btn btn-secondary" type="button">Elegir...</button>
+              </div>
+            </div>
+
+            <label class="toggle">
+              <input id="admIncludeMusic" type="checkbox" checked>
+              <span>Incluir música personalizada (PGR2)</span>
+            </label>
+
+            <div class="input-row">
+              <button id="btnAdmExportZip" class="btn btn-secondary" type="button">📦 Exportar ZIP base limpio (para Drive)...</button>
+              <button id="btnAdmBaseline" class="btn btn-secondary" type="button">Guardar punto base local</button>
+              <button id="btnAdmUpload" class="btn btn-primary" type="button">Publicar en servidor</button>
+              <button id="btnAdmOpenWeb" class="btn btn-ghost" type="button">Abrir URL en navegador</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Welcome Greeting Window with Winged Kuriboh PC Mascot -->
+    <div id="welcomeFloatOverlay" class="update-float-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeFloatTitle">
+      <section class="update-float-card xb-frame">
+        <button id="btnXWelcomeFloat" class="update-float-close" type="button" title="Cerrar saludo (Esc)" aria-label="Cerrar">×</button>
+
+        <div class="update-float-mascot">
+          <div class="mascot-badge-tag">KURIBOH PC • SALUDO</div>
+          <div class="mascot-frame">
+            <img class="mascot-img" src="assets/mascot.png" alt="Kuriboh Alado en su computadora">
+          </div>
+          <div id="welcomeMascotSpeech" class="mascot-speech">¡Kuri-kuri! Aquí en mi PC te tengo las notas del parche y tus juegos listos.</div>
+        </div>
+
+        <div class="update-float-body">
+          <div class="eyebrow">KURIBOX • XBOX CLASSIC</div>
+          <h2 id="welcomeFloatTitle">¡Hola! Todo listo para jugar</h2>
+          <p id="welcomeSummaryText" class="muted-small">Tus juegos y partidas guardadas están protegidos automáticamente.</p>
+
+          <div class="patch-notes-screen">
+            <div class="patch-notes-screen-head">
+              <span class="mono">📋 NOTAS DEL PARCHE <span id="welcomePatchVer"></span></span>
+            </div>
+            <div id="welcomePatchNotesBody" class="patch-notes-screen-body"></div>
+          </div>
+
+          <div id="welcomeGamesGrid" class="welcome-games-grid"></div>
+
+          <div class="update-float-footer welcome-footer">
+            <button id="btnCloseWelcomeFloat" class="btn btn-secondary btn-sm" type="button">Cerrar [Esc]</button>
+            <button id="btnStartWelcomeFloat" class="btn btn-primary btn-sm" type="button">▶ ¡A jugar! [Enter]</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Floating Update Notification Window with Winged Kuriboh PC Mascot -->
+    <div id="updateFloatOverlay" class="update-float-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="updateFloatTitle">
+      <section class="update-float-card xb-frame">
+        <button id="btnXUpdateFloat" class="update-float-close" type="button" title="Cerrar aviso (Esc)" aria-label="Cerrar">×</button>
+
+        <div class="update-float-mascot">
+          <div class="mascot-badge-tag">KURIBOH PC • PARCHES</div>
+          <div class="mascot-frame">
+            <img class="mascot-img" src="assets/mascot.png" alt="Kuriboh Alado en su computadora">
+          </div>
+          <div id="updateMascotSpeech" class="mascot-speech">¡Kuri! En mi monitor ya cargué las notas del nuevo parche sin tocar tus partidas.</div>
+        </div>
+
+        <div class="update-float-body">
+          <div class="eyebrow">CENTRO DE ACTUALIZACIONES</div>
+          <h2 id="updateFloatTitle">Actualizaciones disponibles</h2>
+          <p class="muted-small">Revisa las notas del parche e instala desde el servidor. Tus partidas siguen intactas.</p>
+
+          <div id="updateFloatList" class="update-float-list"></div>
+
+          <div class="update-float-footer">
+            <button id="btnCloseUpdateFloat" class="btn btn-secondary btn-sm" type="button">Más tarde [Esc]</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Profile / Cloud Account Modal -->
+    <div id="profileModal" class="update-float-overlay hidden" role="dialog" aria-modal="true" aria-label="Perfil en la nube">
+      <section class="profile-modal-card">
+        <button id="btnCloseProfileModal" class="update-float-close" type="button" aria-label="Cerrar">×</button>
+        <div>
+          <div class="eyebrow">CUENTA KURIBOX</div>
+          <h2 style="margin:2px 0 0">Perfil y Partidas en la Nube</h2>
+        </div>
+
+        <div id="profileMsg" class="profile-msg hidden"></div>
+
+        <div id="profileAuthView">
+          <div class="profile-auth-tabs">
+            <button id="btnAuthTabLogin" class="tab active" type="button">Iniciar sesión</button>
+            <button id="btnAuthTabRegister" class="tab" type="button">Crear perfil</button>
+          </div>
+          <form id="profileAuthForm" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+            <div class="field-group">
+              <label id="authIdentLabel" for="authIdentInput">Usuario o correo</label>
+              <input id="authIdentInput" class="input" type="text" required placeholder="ej. atala o correo@ejemplo.com">
+            </div>
+            <div id="authEmailGroup" class="field-group hidden">
+              <label for="authEmailInput">Correo electrónico</label>
+              <input id="authEmailInput" class="input" type="email" placeholder="correo@ejemplo.com">
+            </div>
+            <div id="authDisplayGroup" class="field-group hidden">
+              <label for="authDisplayInput">Nombre visible</label>
+              <input id="authDisplayInput" class="input" type="text" maxlength="32" placeholder="Cómo te verán tus amigos">
+            </div>
+            <div class="field-group">
+              <label for="authPassInput">Contraseña o PIN (mín. 4 caracteres)</label>
+              <input id="authPassInput" class="input" type="password" required minlength="4" placeholder="••••">
+            </div>
+            <button id="btnAuthSubmit" class="btn btn-primary" type="submit">Iniciar sesión</button>
+          </form>
+        </div>
+
+        <div id="profileSignedView" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+          <div class="profile-hero-row">
+            <div id="profileModalAvatar" class="avatar-circle avatar-lg">GH</div>
+            <div style="flex:1;min-width:0">
+              <strong id="profileModalDisplay" style="font-size:17px;display:block">—</strong>
+              <span id="profileModalUser" class="muted-small">@usuario</span>
+              <div style="margin-top:8px">
+                <button id="btnProfilePickAvatar" class="btn btn-secondary btn-sm" type="button">Subir imagen desde PC</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="profileDisplayNameInput">Nombre visible</label>
+            <div class="input-row">
+              <input id="profileDisplayNameInput" class="input" type="text" maxlength="32">
+              <button id="btnProfileSaveName" class="btn btn-secondary" type="button">Guardar</button>
+            </div>
+          </div>
+
+          <label class="toggle">
+            <input id="profileAutoSyncCheck" type="checkbox" checked>
+            <span>Sincronizar partidas automáticamente al abrir y cerrar juegos</span>
+          </label>
+
+          <div id="profileSavesGrid" class="profile-saves-grid"></div>
+
+          <div class="input-row" style="justify-content:flex-end">
+            <button id="btnProfileLogout" class="btn btn-danger-outline btn-sm" type="button">Cerrar sesión</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Steam-style Docked Friends & Invite Overlay (auto-opens on Xbox Link / Shift+Tab) -->
+    <aside id="friendsOverlay" class="friends-overlay hidden" aria-label="Amigos e invitaciones">
+      <div class="friends-header">
+        <div class="friends-header-title">
+          <div id="friendsMeAvatar" class="avatar-circle avatar-md">GH</div>
+          <div>
+            <strong id="friendsMeName">Amigos e Invitaciones</strong>
+            <span id="friendsMeUser" class="muted-small">Xbox Link • Shift+Tab</span>
+          </div>
+        </div>
+        <button id="btnCloseFriends" class="btn btn-ghost btn-sm" type="button">×</button>
+      </div>
+
+      <div id="friendsGuestBox" class="friends-body">
+        <p class="muted-small">Inicia sesión con tu perfil de Kuribox para ver a tus amigos conectados, sincronizar partidas y enviar invitaciones tipo Steam.</p>
+        <button id="btnFriendsOpenLogin" class="btn btn-primary" type="button">Iniciar sesión / Crear perfil</button>
+      </div>
+
+      <div id="friendsMainBox" class="friends-body hidden">
+        <div class="field-group">
+          <label for="friendsInviteGame">Juego para invitar</label>
+          <select id="friendsInviteGame" class="input">
+            <option value="pgr2">Project Gotham Racing 2</option>
+            <option value="gears3">Gears of War 3</option>
+            <option value="skylanders">Skylanders: Giants</option>
+            <option value="hulk">Hulk: Ultimate Destruction</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="friendAddInput">Agregar amigo (usuario o correo)</label>
+          <div class="input-row">
+            <input id="friendAddInput" class="input" type="text" placeholder="ej. amigo1">
+            <button id="btnAddFriend" class="btn btn-secondary btn-sm" type="button">Agregar</button>
+          </div>
+        </div>
+
+        <div id="friendsRequestsWrap" class="hidden">
+          <p class="friends-section-label">Solicitudes entrantes</p>
+          <div id="friendsRequestsList" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <div>
+          <p class="friends-section-label">Amigos</p>
+          <div id="friendsList" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <div id="friendsStatus" class="muted-small"></div>
+      </div>
+
+      <div class="friends-footer">
+        <span>Atajo: Shift + Tab</span>
+        <span>Kuribox Cloud</span>
+      </div>
+    </aside>
+
+    <!-- Incoming Game Invite Toast -->
+    <div id="inviteToast" class="invite-toast hidden" role="alert">
+      <div class="invite-toast-head">
+        <div id="inviteToastAvatar" class="avatar-circle avatar-md">?</div>
+        <div>
+          <strong id="inviteToastTitle" style="display:block;font-size:13px">Invitación</strong>
+          <span id="inviteToastSub" class="muted-small">—</span>
+        </div>
+      </div>
+      <div class="invite-toast-actions">
+        <button id="btnInviteDismiss" class="btn btn-ghost btn-sm" type="button">Ignorar</button>
+        <button id="btnInviteAccept" class="btn btn-primary btn-sm" type="button">Unirse</button>
+      </div>
+    </div>
+
+    <!-- Bottom Xbox Console Status Strip -->
+    <footer class="steam-statusbar xbox-statusbar">
+      <div class="status-info">
+        <strong id="progressPhase">Listo</strong>
+        <span id="progressDetail" class="mono muted-small">Elige un título y pulsa Jugar.</span>
+        <span id="progressMessage" class="muted-small"></span>
+      </div>
+      <div class="status-meter">
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div id="progressStats" class="mono stats-pill">0%</div>
+        <button id="btnCancelOp" class="btn btn-danger-outline btn-sm hidden" type="button">Cancelar</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="social.js"></script>
+</body>
+</html>

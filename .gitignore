@@ -1,3 +1,10 @@
+# Binaries & build outputs
+*.exe
+*.zip
+*.rar
+*.7z
+dist/
+
 # Local state & logs
 config.json
 *.log
@@ -5,11 +12,7 @@ logs/
 Backups/
 *.tmp
 
-# Never commit admin tools or game files
-*Admin*.exe
+# Never commit game files
 *.iso
 *.xex
 *.xxx
-*.zip
-*.rar
-*.7z

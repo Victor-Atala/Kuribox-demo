@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instalador Rápido</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img id="gameIcon" class="game-icon" src="/favicon.ico" alt="Icono del juego">
+        <div class="brand-text">
+          <h1 id="gameTitle">Instalador Rápido</h1>
+          <p id="baseDirText" class="mono muted">Detectando carpeta...</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span id="versionBadge" class="badge badge-neutral">v—</span>
+        <span id="savesBadge" class="badge badge-neutral">Verificando...</span>
+        <span id="vcBadge" class="badge badge-neutral hidden">VC++ x64</span>
+      </div>
+    </header>
+
+    <div id="fileProtoAlert" class="banner banner-danger hidden">
+      <span>Este panel debe ejecutarse desde el ejecutable <strong>.exe</strong> del instalador, no abriendo el HTML directo.</span>
+    </div>
+
+    <div id="vcAlert" class="banner banner-warn hidden">
+      <div>
+        <strong>Falta Visual C++ 2015–2022 Redistributable (x64) en esta PC</strong>
+        <p class="muted-small">Hulk Ultimate Destruction lo necesita para abrir. Instálalo en la PC destino si aún no lo tiene.</p>
+      </div>
+      <button id="btnOpenVCRedist" class="btn btn-secondary" type="button">Descargar VC++ x64</button>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="install" type="button">Instalar / ZIP limpio</button>
+      <button class="tab" data-tab="updates" type="button">Actualizaciones (sin progreso)</button>
+      <button id="tabOnlineBtn" class="tab hidden" data-tab="online" type="button">Modo Online (System Link)</button>
+    </nav>
+
+    <!-- TAB 1: INSTALADOR COMPLETO / ZIP LIMPIO -->
+    <div id="tab-install" class="tab-panel">
+      <section class="panel options-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Opciones de transferencia e instalación</h2>
+            <p class="muted-small">Elige qué incluir al crear el ZIP o instalar en otra carpeta.</p>
+          </div>
+          <div class="estimate-box">
+            <span class="muted-small">Tamaño estimado</span>
+            <strong id="planEstimate" class="mono">—</strong>
+          </div>
+        </div>
+
+        <div class="options-grid">
+          <label class="toggle">
+            <input id="optResetProgress" type="checkbox" checked>
+            <span>
+              <strong>Progreso desde 0 (recomendado)</strong>
+              <small>Excluye partidas guardadas, logros, logs y caché de shaders.</small>
+            </span>
+          </label>
+
+          <label id="optMusicRow" class="toggle hidden">
+            <input id="optIncludeMusic" type="checkbox" checked>
+            <span>
+              <strong>Incluir música personalizada</strong>
+              <small>Conserva <code>musica\</code> y la base de CDs (<code>ST.DB</code>).</small>
+            </span>
+          </label>
+
+          <label class="toggle">
+            <input id="optCreateShortcuts" type="checkbox" checked>
+            <span>
+              <strong>Crear accesos directos</strong>
+              <small>Escritorio y Menú Inicio con el icono original de Xbox.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <main class="cards-grid">
+        <article class="card">
+          <div class="card-tag">Opción 1 • Llevar a otra PC</div>
+          <h3>Exportar ZIP limpio</h3>
+          <p class="card-desc">
+            Crea un archivo <code>.zip</code> listo para copiar por USB o nube. Incluye el juego, DLC y este instalador para configurarlo en la otra PC en 1 clic.
+          </p>
+          <div class="field-group">
+            <label for="zipPathInput">Archivo ZIP de salida</label>
+            <div class="input-row">
+              <input id="zipPathInput" class="input mono" type="text" placeholder="Ej. D:\Juego_Limpio.zip">
+              <button id="btnBrowseZip" class="btn btn-secondary" type="button">Elegir...</button>
+            </div>
+          </div>
+          <button id="btnExportZip" class="btn btn-primary btn-block" type="button">Crear ZIP limpio</button>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Opción 2 • PC nueva o copia limpia</div>
+          <h3>Instalar en otra carpeta</h3>
+          <p class="card-desc">
+            Copia los archivos limpios a la carpeta elegida, corrige rutas/configuración al instante y deja listos los accesos directos.
+          </p>
+          <div class="field-group">
+            <label for="installDirInput">Carpeta de destino</label>
+            <div class="input-row">
+              <input id="installDirInput" class="input mono" type="text" placeholder="C:\Juegos\...">
+              <button id="btnBrowseInstall" class="btn btn-secondary" type="button">Elegir...</button>
+            </div>
+          </div>
+          <button id="btnInstallDir" class="btn btn-primary btn-block" type="button">Instalar desde 0</button>
+        </article>
+
+        <article class="card card-subtle">
+          <div class="card-tag">Opción 3 • Si ya descomprimiste el ZIP</div>
+          <h3>Instalar aquí mismo</h3>
+          <p class="card-desc">
+            Prepara esta misma carpeta: ajusta rutas internas, crea los accesos directos con icono original y limpia partidas si está marcado “desde 0”.
+          </p>
+          <div id="cleanHereWarn" class="inline-note hidden">
+            Esta carpeta tiene partidas guardadas actuales. Si ejecutas esta opción con “Progreso desde 0”, se borrarán de aquí.
+          </div>
+          <button id="btnCleanHere" class="btn btn-danger-outline btn-block" type="button">Preparar esta carpeta</button>
+        </article>
+      </main>
+    </div>
+
+    <!-- TAB 2: ACTUALIZACIONES LIGERAS -->
+    <div id="tab-updates" class="tab-panel hidden">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Conexión al MiniServer de actualizaciones</h2>
+            <p class="muted-small">Guarda la URL de tu servidor (Render, Fly.io, Railway o VPS). Si la guardas antes de exportar el ZIP, la otra PC ya la llevará configurada.</p>
+          </div>
+          <button id="btnOpenAdminWeb" class="btn btn-secondary" type="button">Abrir App Web</button>
+        </div>
+        <div class="input-row">
+          <input id="serverUrlInput" class="input mono" type="text" placeholder="https://tu-miniserver.onrender.com">
+          <button id="btnSaveServerUrl" class="btn btn-secondary" type="button">Guardar URL</button>
+        </div>
+      </section>
+
+      <div class="cards-grid two-col">
+        <article class="card">
+          <div class="card-tag">Recibir actualización (Otra PC)</div>
+          <h3>Actualizar sin borrar tus partidas</h3>
+          <p class="card-desc">
+            Aplica solo archivos nuevos o cambiados (placas, idioma, DLC, ejecutables). <strong>Nunca toca</strong> <code>UDATA</code> ni <code>achievements.toml</code>.
+          </p>
+          <div id="remoteStatusBox" class="well-box mono muted-small">
+            Pulsa “Buscar actualización” para consultar el servidor.
+          </div>
+          <div class="input-row">
+            <button id="btnCheckUpdate" class="btn btn-secondary" type="button">Buscar actualización</button>
+            <button id="btnApplyRemote" class="btn btn-primary" type="button">Descargar e instalar</button>
+          </div>
+          <div class="divider"></div>
+          <div class="field-group">
+            <label>¿Te pasaron un parche <code>.zip</code> directo?</label>
+            <div class="input-row">
+              <input id="manualPatchPath" class="input mono" type="text" placeholder="Ruta del parche .zip">
+              <button id="btnBrowseManualPatch" class="btn btn-secondary" type="button">Elegir...</button>
+            </div>
+          </div>
+          <button id="btnApplyManualPatch" class="btn btn-secondary btn-block" type="button">Aplicar parche .zip manual</button>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Creador (Esta PC)</div>
+          <h3>Generar y subir parche diferencial</h3>
+          <p class="card-desc">
+            Compara tus archivos contra un punto base (sin partidas) para exportar solo lo que cambió, o subirlo directo al MiniServer.
+          </p>
+          <div id="manifestStatusBox" class="well-box mono muted-small">
+            Sin punto base guardado todavía.
+          </div>
+          <div class="input-row">
+            <input id="baselineVerInput" class="input mono" type="text" value="1.0.0" placeholder="Versión base (ej. 1.0.0)">
+            <button id="btnSaveBaseline" class="btn btn-secondary" type="button">1. Guardar punto base</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="deltaVerInput">Nueva versión</label>
+              <input id="deltaVerInput" class="input mono" type="text" placeholder="ej. 1.1.0">
+            </div>
+            <div class="field-group">
+              <label for="adminPassInput">Contraseña admin (solo al subir)</label>
+              <input id="adminPassInput" class="input" type="password" placeholder="ADMIN_PASSWORD">
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="deltaNotesInput">Notas del parche</label>
+            <input id="deltaNotesInput" class="input" type="text" placeholder="Ej. Placa personalizada + Español + DLC">
+          </div>
+          <div class="input-row">
+            <button id="btnCreateDeltaZip" class="btn btn-secondary" type="button">2. Guardar parche .zip local</button>
+            <button id="btnUploadPatch" class="btn btn-primary" type="button">2 y 3. Generar y subir al server</button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- TAB 3: MODO ONLINE PGR2 SYSTEM LINK -->
+    <div id="tab-online" class="tab-panel hidden">
+      <div class="cards-grid two-col">
+        <article class="card">
+          <div class="card-tag">Unirse rápido • join_ip</div>
+          <h3>Salas activas de PGR2 (System Link)</h3>
+          <p class="card-desc">
+            Al unirte, el instalador escribe la IP en <code>game\pgr2.toml</code> y abre PGR2 para entrar directo en <strong>Multijugador → Interconexión</strong>.
+          </p>
+          <div id="currentJoinBox" class="well-box mono muted-small">
+            <code>join_ip</code> actual: (ninguna — modo normal / anfitrión)
+          </div>
+          <div id="onlineRoomsList" class="rooms-box">Pulsa “Actualizar salas” para ver partidas.</div>
+          <div class="input-row">
+            <button id="btnRefreshRooms" class="btn btn-secondary" type="button">Actualizar salas</button>
+            <button id="btnClearJoinIP" class="btn btn-danger-outline" type="button">Limpiar join_ip</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Crear partida • Anfitrión</div>
+          <h3>Publicar mi sala en línea</h3>
+          <p class="card-desc">
+            Crea la partida dentro de PGR2 en <em>Interconexión</em> y anúnciala aquí con tu IP de Tailscale, ZeroTier, Radmin VPN o IP pública.
+          </p>
+          <div id="ipHintsBox" class="well-box mono muted-small">Detectando IPs locales...</div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="hostNameInput">Tu nombre</label>
+              <input id="hostNameInput" class="input" type="text" placeholder="Ej. AtaLa">
+            </div>
+            <div class="field-group">
+              <label for="hostIpInput">Tu IP para conectarse</label>
+              <input id="hostIpInput" class="input mono" type="text" placeholder="Ej. 100.64.0.12">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="hostCityInput">Ciudad / clase</label>
+              <input id="hostCityInput" class="input" type="text" placeholder="Ej. París / Super Car">
+            </div>
+            <div class="field-group">
+              <label for="hostPlayersInput">Jugadores / nota</label>
+              <input id="hostPlayersInput" class="input" type="text" placeholder="Ej. 1/8">
+            </div>
+          </div>
+          <div class="input-row">
+            <button id="btnPublishRoom" class="btn btn-primary" type="button">Anunciar sala</button>
+            <button id="btnCloseRoom" class="btn btn-danger-outline hidden" type="button">Dejar de anunciar</button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <section class="panel status-panel">
+      <div class="status-top">
+        <div>
+          <strong id="progressPhase">Listo para empezar</strong>
+          <p id="progressDetail" class="mono muted-small">Elige una acción arriba. Tus partidas guardadas actuales nunca se incluyen en ZIPs ni parches.</p>
+        </div>
+        <div id="progressStats" class="mono stats-pill">0%</div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div class="status-actions">
+        <div id="progressMessage" class="muted-small"></div>
+        <div class="action-buttons">
+          <button id="btnOpenDest" class="btn btn-secondary hidden" type="button">Abrir carpeta</button>
+          <button id="btnLaunchGame" class="btn btn-success hidden" type="button">Abrir juego ahora</button>
+          <button id="btnQuit" class="btn btn-ghost" type="button">Cerrar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+/* Sovereign Xbox Dashboard — Profile, Avatar & Steam-style Friends/Invite Drawer */
+
+.profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 10px 4px 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.profile-pill:hover {
+  border-color: var(--border-hi);
+  background: var(--surface-alt);
+}
+
+.avatar-circle {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  flex-shrink: 0;
+}
+
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 6px;
+  font-size: 26px;
+}
+
+.avatar-md {
+  width: 38px;
+  height: 38px;
+  border-radius: 5px;
+  font-size: 15px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #556054;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot.online {
+  background: var(--accent-bright);
+}
+
+.status-dot.in-game {
+  background: var(--amber);
+}
+
+.friends-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--amber);
+  color: #161005;
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 4px;
+}
+
+/* Profile Modal */
+.profile-modal-card {
+  width: min(560px, 94vw);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+}
+
+.profile-auth-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.profile-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.profile-saves-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-save-item {
+  background: var(--well);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-save-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-msg {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.profile-msg.err {
+  border-color: var(--danger);
+  color: #F0B6AF;
+  background: rgba(185, 72, 59, 0.14);
+}
+
+/* Steam-style Docked Friends & Invite Overlay */
+.friends-overlay {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  bottom: 58px;
+  width: min(340px, 92vw);
+  z-index: 8000;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+}
+
+.friends-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.friends-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.friends-header-title strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.friends-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.friends-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+
+.friend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.friend-row-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.friend-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.friend-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.friend-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.friend-sub.in-game {
+  color: #E2BE79;
+}
+
+.friend-sub.online {
+  color: var(--accent-bright);
+}
+
+.friend-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.friends-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Incoming Invite Toast (Bottom-Right) */
+.invite-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 62px;
+  width: min(320px, 90vw);
+  z-index: 9000;
+  background: var(--surface);
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+}
+
+.invite-toast-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.invite-toast-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
