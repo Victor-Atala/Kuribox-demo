@@ -33,5 +33,8 @@
 
 ## Archivos del paquete
 
-- `Kuribox.exe` — Aplicación cliente (modo usuario, `v1.6.0`).
+- `Kuribox.exe` — Aplicación cliente (modo usuario, `v1.6.0`, compilada con metadatos `VERSIONINFO` y manifiesto `asInvoker`).
+  - SHA-256: `DE52A37680077BE7994FD378F9EA0ED462D4F14B63BEBE036E669C94C01FC66F`
 - `hub_server.json` — Dirección pública del servidor de catálogo, parches y perfiles.
+
+> *Nota sobre falsos positivos:* Al ser una beta aún sin certificado de firma digital comercial, algunos navegadores (Chrome/Edge) pueden mostrar advertencia al bajar un `.exe` dentro de un `.zip` desde GitHub. Puedes verificar el archivo subiendo `Kuribox.exe` directamente en **VirusTotal → File** y comparando el SHA-256 de arriba.
